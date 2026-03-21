@@ -1,39 +1,37 @@
-const express=require('express');
+const jwt = require('jsonwebtoken');
 
-const jwt=require('jsonwebtoken');
+async function authUser(req, res, next) {
+  try {
+    const token = req.cookies.token;
 
-  async function authUser(req,res,next){
+    if (!token) {
+      return res.status(401).json({
+        message: 'Token not provided'
+      });
+    }
 
-    const token=req.cookies.token;
+    // OPTIONAL: remove for now
+    /*
+    const isTokenBlacklisted = await tokenBlacklisted.findOne({ token });
+    if (isTokenBlacklisted) {
+      return res.status(401).json({
+        message: "Token is blacklisted"
+      });
+    }
+    */
 
-if(!token){
-    return res.status(400).json({
-        message:'token not provided'
-    });
-}
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-const isTokenBlacklistes=await tokenBlacklisted.findOne({
-    token
-});
-  return res.status(400).json({
-        message:'token is blacklisted please login again'
-    });
+    req.user = decoded;
+    next();
 
-
-
-try{
-const decoded=jwt.verify(token,process.env.JWT_SECRET);
-
-req.user=decoded;
-next();
-}catch(error){
+  } catch (error) {
     return res.status(401).json({
-        message:"invalid token"
-    })
+      message: "Invalid token"
+    });
+  }
 }
 
-}
-
-module.exports={
-    authUser
-}
+module.exports = {
+  authUser
+};

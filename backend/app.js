@@ -4,7 +4,9 @@ const cookieParser = require("cookie-parser");
 const app = express();
 
 // Body parsers
+app.use(cors());
 app.use(express.json());
+
 app.use(express.urlencoded({ extended: true }));
 
 // Cookie parser
